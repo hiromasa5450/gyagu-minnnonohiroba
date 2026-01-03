@@ -1,0 +1,1058 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+  <title>みんなの広場</title>
+  <style>
+    :root{
+      --bg:#0f1115; --card:#171a21; --text:#e8e8ea; --muted:#a6a6ad;
+      --accent:#7aa2f7; --danger:#ff6b6b; --ok:#6ee7b7; --line:#232838;
+      --shadow: 0 12px 30px rgba(0,0,0,.35);
+      --r: 16px;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0; background:var(--bg); color:var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      display:flex; justify-content:center;
+      min-height:100vh;
+    }
+    a{ color:inherit; text-decoration:none; }
+    .wrap{
+      width:min(980px, 100%);
+      padding:16px 14px 24px;
+    }
+    .topbar{
+      display:flex; gap:12px; align-items:center; justify-content:space-between;
+      margin:8px 0 14px;
+    }
+    .brand{
+      display:flex; flex-direction:column; gap:2px;
+    }
+    .brand h1{ margin:0; font-size:18px; letter-spacing:.02em; }
+    .brand .sub{ color:var(--muted); font-size:12px; }
+    .pill{
+      display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .chip{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.02);
+      padding:6px 10px;
+      border-radius:999px;
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 320px;
+      gap:14px;
+    }
+    @media (max-width: 860px){
+      .grid{ grid-template-columns:1fr; }
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid rgba(255,255,255,.05);
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+    }
+    .card .hd{
+      padding:12px 12px 10px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+    }
+    .card .bd{ padding:12px; }
+    .card .ft{
+      padding:10px 12px;
+      border-top:1px solid rgba(255,255,255,.06);
+      color:var(--muted);
+      font-size:12px;
+      display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    }
+
+    .tabs{ display:flex; gap:8px; }
+    .tab{
+      border:1px solid var(--line);
+      background:transparent;
+      color:var(--muted);
+      padding:7px 10px;
+      border-radius:999px;
+      font-size:13px;
+      cursor:pointer;
+      user-select:none;
+    }
+    .tab.active{
+      border-color: rgba(122,162,247,.5);
+      color: var(--text);
+      background: rgba(122,162,247,.12);
+    }
+
+    .btn{
+      border:1px solid var(--line);
+      background:transparent;
+      color:var(--text);
+      padding:9px 12px;
+      border-radius:12px;
+      font-size:14px;
+      cursor:pointer;
+      user-select:none;
+    }
+    .btn.primary{
+      border-color: rgba(122,162,247,.55);
+      background: rgba(122,162,247,.14);
+    }
+    .btn.danger{
+      border-color: rgba(255,107,107,.55);
+      background: rgba(255,107,107,.10);
+      color: var(--text);
+    }
+    .btn:disabled{
+      opacity:.55;
+      cursor:not-allowed;
+    }
+
+    .row{ display:flex; gap:10px; align-items:center; }
+    .col{ display:flex; flex-direction:column; gap:8px; }
+
+    .input, .textarea{
+      width:100%;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      color: var(--text);
+      padding:10px 10px;
+      border-radius: 12px;
+      outline:none;
+      font-size:14px;
+    }
+    .textarea{
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .help{ color:var(--muted); font-size:12px; }
+
+    .list{
+      display:flex; flex-direction:column; gap:10px;
+    }
+    .pun{
+      padding:12px;
+      border:1px solid rgba(255,255,255,.06);
+      border-radius:14px;
+      background: rgba(255,255,255,.02);
+      display:flex; flex-direction:column; gap:10px;
+    }
+    .pun .text{
+      font-size:16px;
+      line-height: 1.5;
+      white-space:pre-wrap;
+      word-break: break-word;
+    }
+    .pun .meta{
+      color: var(--muted);
+      font-size: 12px;
+      display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    }
+    .pun .actions{
+      display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+    }
+    .mini{
+      border:1px solid var(--line);
+      background:transparent;
+      color:var(--text);
+      padding:7px 10px;
+      border-radius:999px;
+      font-size:13px;
+      cursor:pointer;
+      user-select:none;
+      display:inline-flex;
+      gap:7px;
+      align-items:center;
+    }
+    .mini[aria-pressed="true"]{
+      border-color: rgba(110,231,183,.55);
+      background: rgba(110,231,183,.10);
+    }
+    .mini .n{ color:var(--muted); font-size:12px; }
+
+    .status{
+      color: var(--muted);
+      font-size: 12px;
+      padding: 8px 12px;
+      border-top: 1px solid rgba(255,255,255,.06);
+      white-space: pre-wrap;
+    }
+
+    .drawer{
+      position:fixed;
+      right:14px;
+      bottom:14px;
+      z-index:20;
+    }
+    @media (min-width: 861px){
+      .drawer{ display:none; }
+    }
+
+    .hidden{ display:none !important; }
+
+    .comments{
+      display:flex; flex-direction:column; gap:10px;
+    }
+    .cmt{
+      border:1px solid rgba(255,255,255,.06);
+      background: rgba(255,255,255,.02);
+      border-radius: 12px;
+      padding: 10px;
+      display:flex; flex-direction:column; gap:6px;
+    }
+    .cmt .who{
+      color: var(--muted);
+      font-size:12px;
+      display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    }
+    .cmt .body{
+      white-space:pre-wrap;
+      word-break: break-word;
+      line-height:1.5;
+      font-size:14px;
+    }
+    .hr{
+      height:1px; background: rgba(255,255,255,.06);
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <h1>みんなの広場</h1>
+        <div class="sub">投稿・いいね・コメント。人気順で上に来る　まず投稿するを押してから入力</div>
+      </div>
+      <div class="pill">
+        <div class="chip" id="chipUser">準備中</div>
+        <button class="btn" id="btnOpenPost">投稿する</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Left: main -->
+      <div class="card">
+        <div class="hd">
+          <div class="tabs">
+            <button class="tab active" id="tabPopular">人気</button>
+            <button class="tab" id="tabNew">新着</button>
+          </div>
+          <div class="row">
+            <button class="btn" id="btnRefresh">更新</button>
+          </div>
+        </div>
+
+        <div class="bd">
+          <div id="viewList">
+            <div class="help" style="margin-bottom:10px;">
+              
+            </div>
+            <div class="list" id="punList"></div>
+          </div>
+
+          <div id="viewDetail" class="hidden">
+            <button class="btn" id="btnBack">戻る</button>
+            <div class="hr"></div>
+            <div class="col" id="detailWrap"></div>
+          </div>
+        </div>
+
+        <div class="status" id="mainStatus">起動中</div>
+      </div>
+
+      <!-- Right: sidebar -->
+      <div class="card">
+        <div class="hd">
+          <div>設定</div>
+        </div>
+        <div class="bd">
+          <div class="col">
+            <label class="help">表示名（端末保存）</label>
+            <input class="input" id="nameInput" maxlength="20" placeholder="例：ひろま" />
+            <div class="row">
+              <button class="btn primary" id="btnSaveName">保存</button>
+              <button class="btn" id="btnClearName">消す</button>
+            </div>
+
+            <div class="hr"></div>
+
+            <div class="help">クールダウン</div>
+            <div class="chip" id="chipCooldown">投稿10秒 / コメント5秒</div>
+
+            <div class="hr"></div>
+
+            <div class="help">メモ</div>
+            <div class="help">
+              削除は投稿者のみ。削除後は一覧に出ない。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile floating post button -->
+    <div class="drawer">
+      <button class="btn primary" id="btnOpenPostMobile">投稿する</button>
+    </div>
+
+    <!-- Post modal (simple) -->
+    <div id="postModal" class="hidden"
+      style="position:fixed; inset:0; background:rgba(0,0,0,.55); display:flex; align-items:flex-end; justify-content:center; padding:14px; z-index:50;">
+      <div class="card" style="width:min(820px,100%);">
+        <div class="hd">
+          <div>投稿</div>
+          <button class="btn" id="btnClosePost">閉じる</button>
+        </div>
+        <div class="bd">
+          <div class="col">
+            <label class="help">なんでもつぶやいて（1〜80文字）</label>
+            <textarea class="textarea" id="punText" maxlength="80" placeholder="例：今日は天気がいいね"></textarea>
+            <div class="row" style="justify-content:space-between;">
+              <div class="help" id="punCount">0 / 80</div>
+              <div class="help" id="postCooldownHint"></div>
+            </div>
+            <div class="row">
+              <button class="btn primary" id="btnSubmitPun">送信</button>
+              <div class="help" id="postStatus"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module">
+    // Firebase v10+ modular CDN
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import {
+      getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
+      serverTimestamp, query, where, orderBy, limit, onSnapshot, runTransaction,
+      getDocs
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+    import {
+      getAuth, signInAnonymously, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+
+    // ここを自分のFirebase設定に差し替え
+    const firebaseConfig = {
+  apiKey: "AIzaSyC3hpDT1oyC3IpvPKlWDhcBXtWds5zNkdk",
+  authDomain: "gyagu-5b469.firebaseapp.com",
+  projectId: "gyagu-5b469",
+  storageBucket: "gyagu-5b469.firebasestorage.app",
+  messagingSenderId: "933800360770",
+  appId: "1:933800360770:web:6c6f4ef6a2433d6ea926db",
+  measurementId: "G-XBNLHQE9HY"
+};
+
+    // 設定
+    const CFG = {
+      APP_NAME: "dajare_hiroba",
+      POST_COOLDOWN_MS: 10_000,
+      COMMENT_COOLDOWN_MS: 5_000,
+      LIST_LIMIT: 50,
+      COMMENTS_LIMIT: 50,
+    };
+
+    // localStorage keys
+    const LS = {
+      DEVICE: `${CFG.APP_NAME}:deviceId`,
+      NAME: `${CFG.APP_NAME}:name`,
+      LAST_POST: `${CFG.APP_NAME}:lastPostAt`,
+      LAST_COMMENT: `${CFG.APP_NAME}:lastCommentAt`,
+      LAST_TAB: `${CFG.APP_NAME}:tab`,
+    };
+
+    // DOM
+    const chipUser = document.getElementById("chipUser");
+    const chipCooldown = document.getElementById("chipCooldown");
+    const mainStatus = document.getElementById("mainStatus");
+
+    const tabPopular = document.getElementById("tabPopular");
+    const tabNew = document.getElementById("tabNew");
+    const btnRefresh = document.getElementById("btnRefresh");
+
+    const viewList = document.getElementById("viewList");
+    const viewDetail = document.getElementById("viewDetail");
+    const punList = document.getElementById("punList");
+    const btnBack = document.getElementById("btnBack");
+    const detailWrap = document.getElementById("detailWrap");
+
+    const nameInput = document.getElementById("nameInput");
+    const btnSaveName = document.getElementById("btnSaveName");
+    const btnClearName = document.getElementById("btnClearName");
+
+    const btnOpenPost = document.getElementById("btnOpenPost");
+    const btnOpenPostMobile = document.getElementById("btnOpenPostMobile");
+    const postModal = document.getElementById("postModal");
+    const btnClosePost = document.getElementById("btnClosePost");
+    const punText = document.getElementById("punText");
+    const punCount = document.getElementById("punCount");
+    const postCooldownHint = document.getElementById("postCooldownHint");
+    const btnSubmitPun = document.getElementById("btnSubmitPun");
+    const postStatus = document.getElementById("postStatus");
+
+    // App state
+    let app, db, auth;
+    let uid = null; // deviceId = uid
+    let activeTab = localStorage.getItem(LS.LAST_TAB) || "popular";
+    let unsubList = null;
+    let currentDetail = null; // punId
+    let unsubDetailPun = null;
+    let unsubDetailComments = null;
+
+    // Utils
+    const now = () => Date.now();
+    const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+    const safeName = () => (localStorage.getItem(LS.NAME) || "").trim() || "ななし";
+
+    function fmtTime(ts){
+      try{
+        if(!ts) return "";
+        // Firestore Timestamp or Date
+        const d = ts.toDate ? ts.toDate() : (ts instanceof Date ? ts : null);
+        if(!d) return "";
+        const y = d.getFullYear();
+        const m = String(d.getMonth()+1).padStart(2,"0");
+        const dd = String(d.getDate()).padStart(2,"0");
+        const hh = String(d.getHours()).padStart(2,"0");
+        const mm = String(d.getMinutes()).padStart(2,"0");
+        return `${y}-${m}-${dd} ${hh}:${mm}`;
+      }catch{
+        return "";
+      }
+    }
+
+    function setStatus(msg){
+      mainStatus.textContent = msg;
+    }
+
+    function openPostModal(){
+      postModal.classList.remove("hidden");
+      punText.focus();
+      updatePostCooldownUI();
+    }
+    function closePostModal(){
+      postModal.classList.add("hidden");
+      postStatus.textContent = "";
+      punText.value = "";
+      punCount.textContent = "0 / 80";
+    }
+
+    function gotoList(){
+      currentDetail = null;
+      viewDetail.classList.add("hidden");
+      viewList.classList.remove("hidden");
+      cleanupDetailSubs();
+      history.replaceState(null, "", "#/");
+    }
+
+    function gotoDetail(punId){
+      currentDetail = punId;
+      viewList.classList.add("hidden");
+      viewDetail.classList.remove("hidden");
+      history.replaceState(null, "", `#/pun/${punId}`);
+      renderDetail(punId);
+    }
+
+    function cleanupDetailSubs(){
+      if(unsubDetailPun){ unsubDetailPun(); unsubDetailPun = null; }
+      if(unsubDetailComments){ unsubDetailComments(); unsubDetailComments = null; }
+      detailWrap.innerHTML = "";
+    }
+
+    function setActiveTab(tab){
+      activeTab = tab;
+      localStorage.setItem(LS.LAST_TAB, tab);
+
+      tabPopular.classList.toggle("active", tab === "popular");
+      tabNew.classList.toggle("active", tab === "new");
+      subscribeList();
+    }
+
+    function remainingCooldown(key, cooldownMs){
+      const last = Number(localStorage.getItem(key) || "0");
+      const rem = cooldownMs - (now() - last);
+      return Math.max(0, rem);
+    }
+
+    function updatePostCooldownUI(){
+      const rem = remainingCooldown(LS.LAST_POST, CFG.POST_COOLDOWN_MS);
+      if(rem > 0){
+        btnSubmitPun.disabled = true;
+        postCooldownHint.textContent = `クールダウン中：あと ${Math.ceil(rem/1000)} 秒`;
+      }else{
+        btnSubmitPun.disabled = false;
+        postCooldownHint.textContent = "";
+      }
+    }
+
+    function startCooldownTicker(){
+      setInterval(() => {
+        // 投稿モーダルが開いている時だけ表示更新
+        if(!postModal.classList.contains("hidden")){
+          updatePostCooldownUI();
+        }
+      }, 250);
+    }
+
+    async function ensureSignedIn(){
+      app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      auth = getAuth(app);
+
+      setStatus("認証中");
+
+      await signInAnonymously(auth);
+
+      return new Promise((resolve) => {
+        onAuthStateChanged(auth, (user) => {
+          if(user){
+            uid = user.uid;
+            localStorage.setItem(LS.DEVICE, uid); // 念のため保存
+            chipUser.textContent = `端末ID：${uid.slice(0,8)} / 表示名：${safeName()}`;
+            setStatus("準備OK");
+            resolve();
+          }
+        });
+      });
+    }
+
+    function punRef(punId){ return doc(db, "puns", punId); }
+    function likesRef(punId){ return collection(db, "puns", punId, "likes"); }
+    function likeDocRef(punId){ return doc(db, "puns", punId, "likes", uid); }
+    function commentsRef(punId){ return collection(db, "puns", punId, "comments"); }
+
+    function subscribeList(){
+      // clear old
+      if(unsubList){ unsubList(); unsubList = null; }
+      punList.innerHTML = "";
+
+      const base = collection(db, "puns");
+      const common = [ where("isDeleted", "==", false), limit(CFG.LIST_LIMIT) ];
+
+      let q;
+      if(activeTab === "popular"){
+        // 需要なインデックス: isDeleted asc, likeCount desc, createdAt desc
+        q = query(base, ...common, orderBy("likeCount", "desc"), orderBy("createdAt", "desc"));
+      }else{
+        // 需要なインデックス: isDeleted asc, createdAt desc
+        q = query(base, ...common, orderBy("createdAt", "desc"));
+      }
+
+      setStatus(activeTab === "popular" ? "人気順を読み込み中" : "新着を読み込み中");
+
+      unsubList = onSnapshot(q, async (snap) => {
+        punList.innerHTML = "";
+        const docs = snap.docs;
+
+        if(docs.length === 0){
+          punList.innerHTML = `<div class="help">まだ投稿がない</div>`;
+          setStatus("表示OK");
+          return;
+        }
+
+        // まずカードだけ描画して、いいね状態は後で埋める（表示を軽くする）
+        const likeChecks = [];
+        for(const d of docs){
+          const data = d.data();
+          const punId = d.id;
+          const el = renderPunCard(punId, data);
+          punList.appendChild(el);
+
+          likeChecks.push(fillLikeStateIntoCard(el, punId));
+        }
+
+        // いいね状態の反映
+        await Promise.allSettled(likeChecks);
+
+        setStatus(`表示OK（${docs.length}件）`);
+      }, (err) => {
+        console.error(err);
+        setStatus(`失敗: ${err?.code ?? "no-code"} / ${err?.message ?? "no-message"}`);
+      });
+    }
+
+    function renderPunCard(punId, data){
+      const wrap = document.createElement("div");
+      wrap.className = "pun";
+
+      const text = document.createElement("div");
+      text.className = "text";
+      text.textContent = data.text ?? "";
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      const btnLike = document.createElement("button");
+      btnLike.className = "mini";
+      btnLike.setAttribute("aria-pressed", "false");
+      btnLike.dataset.punId = punId;
+      btnLike.dataset.role = "like";
+      btnLike.innerHTML = `いいね <span class="n" data-role="likeCount">${Number(data.likeCount||0)}</span>`;
+      btnLike.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleLike(punId, btnLike).catch(console.error);
+      });
+
+      const btnOpen = document.createElement("button");
+      btnOpen.className = "mini";
+      btnOpen.dataset.role = "open";
+      btnOpen.innerHTML = `詳細 <span class="n">${Number(data.commentCount||0)}件</span>`;
+      btnOpen.addEventListener("click", (e) => {
+        e.stopPropagation();
+        gotoDetail(punId);
+      });
+
+      actions.appendChild(btnLike);
+      actions.appendChild(btnOpen);
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      const left = document.createElement("div");
+      left.textContent = `投稿者：${data.authorName || "ななし"}`;
+      const right = document.createElement("div");
+      right.textContent = fmtTime(data.createdAt);
+      meta.appendChild(left);
+      meta.appendChild(right);
+
+      wrap.appendChild(text);
+      wrap.appendChild(actions);
+      wrap.appendChild(meta);
+
+      // カードクリックで詳細
+      wrap.addEventListener("click", () => gotoDetail(punId));
+
+      return wrap;
+    }
+
+    async function fillLikeStateIntoCard(cardEl, punId){
+      try{
+        const btnLike = cardEl.querySelector('button[data-role="like"]');
+        if(!btnLike) return;
+
+        const ref = likeDocRef(punId);
+        const s = await getDoc(ref);
+        btnLike.setAttribute("aria-pressed", s.exists() ? "true" : "false");
+      }catch{
+        // いいね状態取得に失敗しても一覧自体は出す
+      }
+    }
+
+    async function toggleLike(punId, btnLike){
+      if(!uid) return;
+
+      btnLike.disabled = true;
+
+      try{
+        await runTransaction(db, async (tx) => {
+          const pRef = punRef(punId);
+          const lRef = likeDocRef(punId);
+
+          const pSnap = await tx.get(pRef);
+          if(!pSnap.exists()) throw new Error("not-found");
+          const p = pSnap.data();
+          if(p.isDeleted) throw new Error("deleted");
+
+          const lSnap = await tx.get(lRef);
+          const current = Number(p.likeCount || 0);
+
+          if(lSnap.exists()){
+            tx.delete(lRef);
+            tx.update(pRef, { likeCount: clamp(current - 1, 0, 1e9) });
+            // UIは後で
+          }else{
+            tx.set(lRef, { createdAt: serverTimestamp() });
+            tx.update(pRef, { likeCount: clamp(current + 1, 0, 1e9) });
+          }
+        });
+
+        // UI反映（即時）
+        const pressed = btnLike.getAttribute("aria-pressed") === "true";
+        btnLike.setAttribute("aria-pressed", pressed ? "false" : "true");
+
+        // 表示中のカウントを寄せる
+        const nEl = btnLike.querySelector('[data-role="likeCount"]');
+        if(nEl){
+          const current = Number(nEl.textContent || "0");
+          nEl.textContent = String(clamp(current + (pressed ? -1 : 1), 0, 1e9));
+        }
+      }catch(err){
+        console.error(err);
+        setStatus(`いいね失敗: ${err?.code ?? ""} ${err?.message ?? err}`);
+      }finally{
+        btnLike.disabled = false;
+      }
+    }
+
+    async function submitPun(){
+      const text = (punText.value || "").trim();
+      if(text.length === 0){
+        postStatus.textContent = "空は送れない";
+        return;
+      }
+      if(text.length > 80){
+        postStatus.textContent = "80文字まで";
+        return;
+      }
+
+      const rem = remainingCooldown(LS.LAST_POST, CFG.POST_COOLDOWN_MS);
+      if(rem > 0){
+        postStatus.textContent = `クールダウン中（あと ${Math.ceil(rem/1000)} 秒）`;
+        return;
+      }
+
+      btnSubmitPun.disabled = true;
+      postStatus.textContent = "送信中";
+
+      try{
+        const puns = collection(db, "puns");
+        await addDoc(puns, {
+          text,
+          authorName: safeName(),
+          deviceId: uid,
+          createdAt: serverTimestamp(),
+          likeCount: 0,
+          commentCount: 0,
+          isDeleted: false,
+          deletedAt: null,
+        });
+
+        localStorage.setItem(LS.LAST_POST, String(now()));
+        postStatus.textContent = "送信OK";
+        closePostModal();
+        setActiveTab("new"); // 送ったら新着が気持ちいい
+      }catch(err){
+        console.error(err);
+        postStatus.textContent = `失敗: ${err?.code ?? "no-code"} / ${err?.message ?? "no-message"}`;
+      }finally{
+        btnSubmitPun.disabled = false;
+      }
+    }
+
+    async function renderDetail(punId){
+      cleanupDetailSubs();
+      detailWrap.innerHTML = `<div class="help">読み込み中</div>`;
+
+      const pRef = punRef(punId);
+
+      // pun本体を監視
+      unsubDetailPun = onSnapshot(pRef, async (snap) => {
+        if(!snap.exists()){
+          detailWrap.innerHTML = `<div class="help">見つからない</div>`;
+          return;
+        }
+        const p = snap.data();
+
+        // 削除済み
+        if(p.isDeleted){
+          detailWrap.innerHTML = `
+            <div class="help">削除済み</div>
+            <div class="pun">
+              <div class="text">この投稿は削除された</div>
+              <div class="meta">
+                <div>投稿者：${p.authorName || "ななし"}</div>
+                <div>${fmtTime(p.deletedAt || p.createdAt)}</div>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        // UI
+        detailWrap.innerHTML = "";
+
+        const card = document.createElement("div");
+        card.className = "pun";
+
+        const text = document.createElement("div");
+        text.className = "text";
+        text.textContent = p.text ?? "";
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const btnLike = document.createElement("button");
+        btnLike.className = "mini";
+        btnLike.setAttribute("aria-pressed", "false");
+        btnLike.innerHTML = `いいね <span class="n" id="detailLikeCount">${Number(p.likeCount||0)}</span>`;
+        btnLike.addEventListener("click", () => toggleLike(punId, btnLike).catch(console.error));
+
+        // 投稿者だけ削除ボタン
+        const canDelete = (p.deviceId && uid && p.deviceId === uid);
+        const btnDelete = document.createElement("button");
+        btnDelete.className = "mini";
+        btnDelete.style.borderColor = "rgba(255,107,107,.55)";
+        btnDelete.textContent = "削除";
+        btnDelete.disabled = !canDelete;
+        btnDelete.title = canDelete ? "" : "投稿者のみ削除できる";
+        btnDelete.addEventListener("click", async () => {
+          if(!canDelete) return;
+          const ok = confirm("この投稿を削除する？（一覧から消える）");
+          if(!ok) return;
+          await deletePun(punId);
+        });
+
+        actions.appendChild(btnLike);
+        actions.appendChild(btnDelete);
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        const left = document.createElement("div");
+        left.textContent = `投稿者：${p.authorName || "ななし"}`;
+        const right = document.createElement("div");
+        right.textContent = fmtTime(p.createdAt);
+        meta.appendChild(left);
+        meta.appendChild(right);
+
+        card.appendChild(text);
+        card.appendChild(actions);
+        card.appendChild(meta);
+
+        // コメント領域
+        const cTitle = document.createElement("div");
+        cTitle.className = "help";
+        cTitle.textContent = `コメント（${Number(p.commentCount||0)}件）`;
+
+        const cList = document.createElement("div");
+        cList.className = "comments";
+        cList.id = "commentList";
+        cList.innerHTML = `<div class="help">読み込み中</div>`;
+
+        const cBox = document.createElement("div");
+        cBox.className = "col";
+        cBox.style.marginTop = "8px";
+
+        const cInput = document.createElement("textarea");
+        cInput.className = "textarea";
+        cInput.maxLength = 200;
+        cInput.placeholder = "コメント（1〜200文字）";
+
+        const cRow = document.createElement("div");
+        cRow.className = "row";
+
+        const cBtn = document.createElement("button");
+        cBtn.className = "btn primary";
+        cBtn.textContent = "送信";
+
+        const cHint = document.createElement("div");
+        cHint.className = "help";
+
+        cBtn.addEventListener("click", async () => {
+          await submitComment(punId, cInput, cBtn, cHint);
+        });
+
+        cRow.appendChild(cBtn);
+        cRow.appendChild(cHint);
+
+        cBox.appendChild(cInput);
+        cBox.appendChild(cRow);
+
+        detailWrap.appendChild(card);
+        detailWrap.appendChild(document.createElement("div")).className = "hr";
+        detailWrap.appendChild(cTitle);
+        detailWrap.appendChild(cList);
+        detailWrap.appendChild(cBox);
+
+        // いいね状態反映（詳細は正確に）
+        try{
+          const s = await getDoc(likeDocRef(punId));
+          btnLike.setAttribute("aria-pressed", s.exists() ? "true" : "false");
+        }catch{}
+
+      }, (err) => {
+        console.error(err);
+        detailWrap.innerHTML = `<div class="help">失敗: ${err?.code ?? ""} ${err?.message ?? ""}</div>`;
+      });
+
+      // コメント一覧監視
+      const cq = query(commentsRef(punId), orderBy("createdAt", "desc"), limit(CFG.COMMENTS_LIMIT));
+      unsubDetailComments = onSnapshot(cq, (snap) => {
+        const list = document.getElementById("commentList");
+        if(!list) return;
+
+        if(snap.docs.length === 0){
+          list.innerHTML = `<div class="help">まだコメントがない</div>`;
+          return;
+        }
+
+        list.innerHTML = "";
+        for(const d of snap.docs){
+          const c = d.data();
+          const el = document.createElement("div");
+          el.className = "cmt";
+          el.innerHTML = `
+            <div class="who">
+              <div>${c.authorName || "ななし"}</div>
+              <div>${fmtTime(c.createdAt)}</div>
+            </div>
+            <div class="body"></div>
+          `;
+          el.querySelector(".body").textContent = c.text || "";
+          list.appendChild(el);
+        }
+      }, (err) => {
+        console.error(err);
+        const list = document.getElementById("commentList");
+        if(list) list.innerHTML = `<div class="help">コメント取得失敗</div>`;
+      });
+    }
+
+    async function submitComment(punId, cInput, cBtn, cHint){
+      const text = (cInput.value || "").trim();
+      if(text.length === 0){
+        cHint.textContent = "空は送れない";
+        return;
+      }
+      if(text.length > 200){
+        cHint.textContent = "200文字まで";
+        return;
+      }
+
+      const rem = remainingCooldown(LS.LAST_COMMENT, CFG.COMMENT_COOLDOWN_MS);
+      if(rem > 0){
+        cHint.textContent = `クールダウン中（あと ${Math.ceil(rem/1000)} 秒）`;
+        return;
+      }
+
+      cBtn.disabled = true;
+      cHint.textContent = "送信中";
+
+      try{
+        await runTransaction(db, async (tx) => {
+          const pRef = punRef(punId);
+          const pSnap = await tx.get(pRef);
+          if(!pSnap.exists()) throw new Error("not-found");
+          const p = pSnap.data();
+          if(p.isDeleted) throw new Error("deleted");
+
+          const cRef = doc(commentsRef(punId)); // auto id
+          tx.set(cRef, {
+            deviceId: uid,
+            authorName: safeName(),
+            text,
+            createdAt: serverTimestamp(),
+          });
+
+          const current = Number(p.commentCount || 0);
+          tx.update(pRef, { commentCount: clamp(current + 1, 0, 1e9) });
+        });
+
+        localStorage.setItem(LS.LAST_COMMENT, String(now()));
+        cInput.value = "";
+        cHint.textContent = "送信OK";
+        setTimeout(() => { cHint.textContent = ""; }, 900);
+      }catch(err){
+        console.error(err);
+        cHint.textContent = `失敗: ${err?.code ?? ""} ${err?.message ?? err}`;
+      }finally{
+        cBtn.disabled = false;
+      }
+    }
+
+    async function deletePun(punId){
+      try{
+        setStatus("削除中");
+        const pRef = punRef(punId);
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(pRef);
+          if(!snap.exists()) throw new Error("not-found");
+          const p = snap.data();
+          if(p.isDeleted) return;
+          if(p.deviceId !== uid) throw new Error("not-owner");
+
+          tx.update(pRef, {
+            isDeleted: true,
+            deletedAt: serverTimestamp(),
+          });
+        });
+
+        setStatus("削除OK");
+        gotoList();
+      }catch(err){
+        console.error(err);
+        setStatus(`削除失敗: ${err?.code ?? ""} ${err?.message ?? err}`);
+      }
+    }
+
+    // Name handling
+    function syncNameUI(){
+      nameInput.value = localStorage.getItem(LS.NAME) || "";
+      if(uid){
+        chipUser.textContent = `端末ID：${uid.slice(0,8)} / 表示名：${safeName()}`;
+      }
+    }
+
+    // Router
+    function handleHash(){
+      const h = location.hash || "#/";
+      const m = h.match(/^#\/pun\/(.+)$/);
+      if(m){
+        gotoDetail(m[1]);
+      }else{
+        gotoList();
+      }
+    }
+
+    // Events
+    tabPopular.addEventListener("click", () => setActiveTab("popular"));
+    tabNew.addEventListener("click", () => setActiveTab("new"));
+    btnRefresh.addEventListener("click", () => subscribeList());
+    btnBack.addEventListener("click", () => gotoList());
+
+    btnOpenPost.addEventListener("click", openPostModal);
+    btnOpenPostMobile.addEventListener("click", openPostModal);
+    btnClosePost.addEventListener("click", closePostModal);
+    postModal.addEventListener("click", (e) => {
+      if(e.target === postModal) closePostModal();
+    });
+
+    punText.addEventListener("input", () => {
+      punCount.textContent = `${punText.value.length} / 80`;
+      updatePostCooldownUI();
+    });
+    btnSubmitPun.addEventListener("click", submitPun);
+
+    btnSaveName.addEventListener("click", () => {
+      const v = (nameInput.value || "").trim();
+      localStorage.setItem(LS.NAME, v);
+      syncNameUI();
+      setStatus("表示名を保存");
+    });
+    btnClearName.addEventListener("click", () => {
+      localStorage.removeItem(LS.NAME);
+      syncNameUI();
+      setStatus("表示名を消した");
+    });
+
+    window.addEventListener("hashchange", handleHash);
+
+    // Boot
+    (async function boot(){
+      try{
+        chipCooldown.textContent = `投稿${CFG.POST_COOLDOWN_MS/1000}秒 / コメント${CFG.COMMENT_COOLDOWN_MS/1000}秒`;
+        syncNameUI();
+        startCooldownTicker();
+
+        await ensureSignedIn();
+
+        setActiveTab(activeTab);
+        handleHash();
+      }catch(err){
+        console.error(err);
+        setStatus(`起動失敗: ${err?.message ?? err}`);
+      }
+    })();
+  </script>
+</body>
+</html>
